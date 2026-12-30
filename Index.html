@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Board</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#17233b}
+header,main{max-width:1100px;margin:auto;padding:20px}
+.controls{display:grid;gap:12px;margin:20px 0}
+label{font-weight:bold}input,select,button{width:100%;padding:12px;margin-top:6px;border:1px solid #9db2cc;border-radius:8px;font-size:16px}
+:focus{outline:3px solid #f59e0b;outline-offset:2px}
+.grid{display:grid;gap:16px}
+.card{background:white;padding:18px;border-radius:14px;box-shadow:0 2px 10px #0002}
+.tag{display:inline-block;background:#e0ebff;padding:4px 10px;border-radius:20px}
+button{background:#2456c8;color:white;cursor:pointer}
+@media(min-width:650px){.controls{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:950px){.grid{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>Internship Board</h1><p>Find internships by role, company, or domain.</p></header>
+<main>
+<section class="controls" aria-label="Search and filters">
+<div><label for="search">Search internships</label>
+<input id="search" type="search" placeholder="e.g. frontend or Chennai"></div>
+<div><label for="domain">Domain</label>
+<select id="domain"><option value="">All domains</option><option>Web</option><option>Data</option><option>Design</option><option>Marketing</option></select></div>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="list" class="grid" aria-label="Internship listings"></section>
+</main>
+<script>
+const internships=[
+{title:"Frontend Intern",company:"TechNova",domain:"Web",location:"Chennai",type:"Hybrid",stipend:"Rs.15,000/month"},
+{title:"Data Analyst Intern",company:"DataWorks",domain:"Data",location:"Remote",type:"Remote",stipend:"Rs.12,000/month"},
+{title:"UI Design Intern",company:"PixelLab",domain:"Design",location:"Bengaluru",type:"On-site",stipend:"Rs.10,000/month"},
+{title:"Backend Intern",company:"CloudNine",domain:"Web",location:"Remote",type:"Remote",stipend:"Rs.18,000/month"},
+{title:"Marketing Intern",company:"GrowFast",domain:"Marketing",location:"Coimbatore",type:"Hybrid",stipend:"Rs.8,000/month"},
+{title:"ML Intern",company:"InsightAI",domain:"Data",location:"Hyderabad",type:"Hybrid",stipend:"Rs.20,000/month"}];
+const list=document.getElementById("list"),status=document.getElementById("status");
+const search=document.getElementById("search"),domain=document.getElementById("domain");
+function render(){
+try{
+const q=search.value.trim().toLowerCase();
+const data=internships.filter(x=>(!domain.value||x.domain===domain.value)&&
+(x.title+" "+x.company+" "+x.location+" "+x.domain).toLowerCase().includes(q));
+status.textContent=data.length?data.length+" internship(s) found":"No internships found. Try another search.";
+list.innerHTML=data.map(x=>`<article class="card" tabindex="0">
+<span class="tag">${x.domain}</span><h2>${x.title}</h2>
+<p><strong>${x.company}</strong></p><p>${x.location} - ${x.type}</p>
+<p>${x.stipend}</p><button type="button">Apply for ${x.title}</button></article>`).join("");
+}catch(e){status.textContent="Something went wrong. Please refresh the page.";list.innerHTML="";}
+}
+search.addEventListener("input",render);
+domain.addEventListener("change",render);
+render();
+</script>
+</body>
+</html>
